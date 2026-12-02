@@ -1,0 +1,37 @@
+name: Build archived HP manual duplex image
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: concept5400/hp-manual-duplex
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          tags: ${{ env.IMAGE }}:latest
+      - name: Verify destination is public
+        if: env.DOCKERHUB_TOKEN != ''
+        run: curl -fsS https://hub.docker.com/v2/namespaces/concept5400/repositories/hp-manual-duplex | jq -e '.is_private == false'
+      - uses: docker/login-action@v3
+        if: env.DOCKERHUB_TOKEN != ''
+        with:
+          username: concept5400
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Publish
+        if: env.DOCKERHUB_TOKEN != ''
+        run: |
+          docker tag "$IMAGE:latest" "$IMAGE:sha-$GITHUB_SHA"
+          docker push "$IMAGE:sha-$GITHUB_SHA"
+          docker push "$IMAGE:latest"

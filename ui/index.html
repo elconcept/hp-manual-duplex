@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>HP Print Studio — planer dupleksu</title>
+  <link rel="stylesheet" href="/ui/styles.css">
+  <script src="/ui/app.js" defer></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">hp</div>
+      <div class="brand-title"><strong>Print Studio</strong><span>LASERJET P2055dn</span></div>
+    </div>
+
+    <div class="side-scroll">
+      <section class="side-section">
+        <div class="section-kicker">01 / DOKUMENT</div>
+        <label for="fileInput" class="upload-tile" id="uploadZone">
+          <span class="upload-symbol" aria-hidden="true">＋</span>
+          <strong>Dodaj plik PDF</strong>
+          <span>Przeciągnij plik lub kliknij</span>
+          <small>Maks. 50 MB · oryginał bez zmian</small>
+        </label>
+        <input id="fileInput" type="file" accept=".pdf,application/pdf" hidden>
+        <div id="fileSummary" class="file-summary" hidden>
+          <span class="file-icon">PDF</span>
+          <span class="file-summary-text"><strong id="fileName">—</strong><small id="fileMeta">—</small></span>
+        </div>
+      </section>
+
+      <section class="side-section">
+        <div class="section-kicker">02 / TRYB DRUKOWANIA</div>
+        <div class="mode-switch" role="group" aria-label="Tryb dupleksu">
+          <button type="button" class="mode-button active" data-mode="manual" aria-pressed="true">
+            <span>Ręczny</span><small>Przekładanie kartki</small>
+          </button>
+          <button type="button" class="mode-button" data-mode="automatic" aria-pressed="false">
+            <span>Automatyczny</span><small>Sprawny duplekser</small>
+          </button>
+        </div>
+        <p id="modeDescription" class="context-note">Awers z podajnika 1, rewers po ręcznym przełożeniu i naciśnięciu OK.</p>
+      </section>
+
+      <section class="side-section controls">
+        <div class="section-kicker">03 / USTAWIENIA</div>
+        <label class="field-label" for="titleInput">Nazwa planu</label>
+        <input id="titleInput" class="field-input" type="text" maxlength="160" placeholder="Nazwa dokumentu">
+        <div class="field-pair">
+          <div>
+            <label class="field-label" for="copiesInput">Egzemplarze</label>
+            <input id="copiesInput" class="field-input" type="number" min="1" max="20" step="1" value="1">
+          </div>
+          <div>
+            <label class="field-label" for="bindingSelect">Oprawa</label>
+            <select id="bindingSelect" class="field-input">
+              <option value="long">Długi bok</option>
+              <option value="short">Krótki bok</option>
+            </select>
+          </div>
+        </div>
+        <label class="check-row" for="padFinalInput">
+          <input id="padFinalInput" type="checkbox" checked>
+          <span><strong>Wyrównaj do pełnego arkusza</strong><small>Dodaj pusty rewers, gdy liczba stron jest nieparzysta</small></span>
+        </label>
+        <div class="side-buttons">
+          <button type="button" id="addBlankBtn" class="subtle-button" disabled>＋ Pusta strona na końcu</button>
+          <button type="button" id="resetBtn" class="subtle-button" disabled>Przywróć układ stron</button>
+        </div>
+      </section>
+
+      <section class="side-section history">
+        <div class="section-kicker">OSTATNIE PLANY</div>
+        <div id="historyList" class="history-list"><span class="muted">Brak zapisanych planów</span></div>
+      </section>
+    </div>
+
+    <div class="side-footer"><span class="status-dot"></span><span>Tryb bezpieczny · bez dostępu do fizycznego wydruku</span></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="breadcrumb">URZĄDZENIE <span>/</span> PLANER ARKUSZY</div>
+      <div class="top-right">
+        <span id="hardwareState" class="hardware-state"><span class="status-indicator"></span> Sprawdzanie...</span>
+        <button type="button" id="themeBtn" class="theme-toggle" aria-label="Przełącz motyw" title="Przełącz motyw">◐</button>
+      </div>
+    </header>
+
+    <div class="main-scroll">
+      <div id="emptyState" class="empty-state">
+        <div class="empty-illustration" aria-hidden="true">
+          <div class="paper paper-three"></div><div class="paper paper-two"></div><div class="paper paper-one"><span></span><span></span><span></span><span></span></div>
+        </div>
+        <div class="overline">PRZYGOTOWANIE DRUKU</div>
+        <h1>Każda strona<br>na swoim miejscu.</h1>
+        <p>Wgraj PDF, zaplanuj awersy i rewersy, dodaj puste strony i wyeksportuj gotowy dokument. Ręczny i automatyczny dupleks w jednym miejscu.</p>
+        <button type="button" id="emptyUploadBtn" class="primary-button">Wybierz dokument PDF <span>↗</span></button>
+        <div class="empty-features"><span>Podgląd każdej strony</span><i></i><span>Plan arkuszy</span><i></i><span>PDF bez konwersji DOCX</span></div>
+      </div>
+
+      <div id="plannerView" hidden>
+        <div class="page-heading">
+          <div>
+            <div class="overline">WIZUALNY PLAN WYDRUKU</div>
+            <h1 id="planHeading">Plan arkuszy</h1>
+            <p id="planSubtitle" class="subheading">Przeciągnij plik PDF, aby rozpocząć.</p>
+          </div>
+          <div class="heading-actions">
+            <button type="button" id="saveBtn" class="secondary-button">Zapisz plan</button>
+            <button type="button" id="downloadBtn" class="primary-button">Eksportuj PDF <span>↗</span></button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat"><div class="stat-label">ARKUSZE</div><div class="stat-number" id="statSheets">—</div><div class="stat-foot">łącznie w planie</div></div>
+          <div class="stat"><div class="stat-label">STRONY PDF</div><div class="stat-number" id="statPages">—</div><div class="stat-foot">w całym nakładzie</div></div>
+          <div class="stat"><div class="stat-label">PUSTE STRONY</div><div class="stat-number" id="statBlanks">—</div><div class="stat-foot">ręczne + automatyczne</div></div>
+          <div class="stat"><div class="stat-label">KOPIE</div><div class="stat-number" id="statCopies">1</div><div class="stat-foot">niezależne zestawy</div></div>
+        </div>
+
+        <div class="planner-toolbar">
+          <div class="toolbar-heading"><h2>Układ arkuszy</h2><span id="plannerCount" class="toolbar-caption">—</span></div>
+          <div class="toolbar-right">
+            <label for="zoomInput">Podgląd</label>
+            <input type="range" id="zoomInput" min="70" max="125" value="100" step="5">
+            <output id="zoomValue">100%</output>
+          </div>
+        </div>
+
+        <div id="sheetGrid" class="sheet-grid" aria-live="polite"></div>
+
+        <section class="print-panel">
+          <div class="print-panel-copy">
+            <div class="section-kicker">PRZYGOTOWANIE ZADANIA</div>
+            <h2>Wydruk, gdy sprzęt będzie gotowy</h2>
+            <p id="printExplanation">Przygotowanie plików PCL 6 jest możliwe bez uruchamiania drukarki. Wysyłanie pozostaje zablokowane do naprawy podajnika.</p>
+            <div id="jobStatus" class="job-status" hidden></div>
+          </div>
+          <div class="print-panel-actions">
+            <button type="button" id="prepareBtn" class="secondary-button">Przygotuj zadanie PCL 6</button>
+            <button type="button" id="printBtn" class="disabled-button" disabled>Drukowanie zablokowane</button>
+          </div>
+        </section>
+      </div>
+
+      <footer class="main-footer">
+        <span>HP LaserJet P2055dn · Print Studio</span>
+        <span>PDF pozostaje oryginałem · układ zapisywany oddzielnie</span>
+      </footer>
+    </div>
+  </main>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

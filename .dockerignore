@@ -1,0 +1,15 @@
+*
+!Dockerfile
+!requirements.txt
+!app.py
+!planner.py
+!print_auto.py
+!studio.py
+!ui/
+!ui/app.js
+!ui/index.html
+!ui/styles.css
+!auto-ui/
+!auto-ui/app.js
+!auto-ui/index.html
+!auto-ui/style.css

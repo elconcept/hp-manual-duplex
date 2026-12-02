@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>HP Print Studio | P2055dn</title>
+<link rel="stylesheet" href="/ui/style.css">
+<script defer src="/ui/app.js"></script>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+ <div class="brand"><div class="brand-icon">hp</div><div><strong>Print Studio</strong><span>HP LASERJET P2055DN</span></div></div>
+ <nav class="nav">
+  <a href="#documents" class="nav-link active"><span class="nav-mark">01</span> Dokumenty PDF</a>
+  <a href="#settings" class="nav-link"><span class="nav-mark">02</span> Ustawienia wydruku</a>
+  <a href="#preview" class="nav-link"><span class="nav-mark">03</span> Plan arkuszy</a>
+  <a href="#history" class="nav-link"><span class="nav-mark">04</span> Historia zadań</a>
+ </nav>
+ <div class="sidebar-bottom">
+  <div class="sidebar-title">NARZĘDZIA</div>
+  <a href="https://service-2.example.invalid/" target="_blank" rel="noopener">Stirling PDF <span>↗</span></a>
+  <a href="http://192.0.2.10/" target="_blank" rel="noopener">Panel sprzętowy HP <span>↗</span></a>
+  <div class="aside-caption">Parametry druku są stosowane do każdego zadania. Trwałe ustawienia urządzenia dostępne są w panelu HP.</div>
+ </div>
+</aside>
+<main class="main">
+ <header class="topbar">
+   <div class="top-path">URZĄDZENIA <span>/</span> LASERJET P2055DN <span>/</span> STUDIO</div>
+   <div class="top-right"><span class="safety">ADRES STAŁY · 192.0.2.10</span><button class="theme" id="themeButton" aria-label="Zmień motyw">◐</button></div>
+ </header>
+ <div class="content">
+  <section class="heading">
+   <div><div class="eyebrow">ZARZĄDZANIE WYDRUKIEM</div><h1>Druk PDF bez błędnych rewersów.</h1>
+   <p>Łącz pisma i załączniki, zachowując granice dokumentów. Każdy nowy dokument rozpoczyna się na awersie osobnego arkusza.</p></div>
+  </section>
+
+  <section class="printerbar" id="printerPanel">
+   <div class="printer-image"><div class="printer-led"></div><div class="printer-body"><span></span></div><div class="printer-tray"></div></div>
+   <div class="printer-info"><span class="minor-label">AKTYWNA DRUKARKA</span><strong>HP LaserJet P2055dn</strong><span id="printerStatus" class="printer-state">Sprawdzanie stanu...</span></div>
+   <div class="printer-metric"><span>PRZEBIEG</span><strong id="pageCounter">—</strong><small>stron</small></div>
+   <div class="printer-metric"><span>DUPLEKS</span><strong id="duplexStatus">—</strong><small id="duplexCounter">—</small></div>
+   <button type="button" id="refreshPrinter" class="outline-button small">Odśwież stan</button>
+  </section>
+
+  <div class="workspace">
+   <div class="left-column">
+    <section class="panel" id="documents">
+     <div class="panel-heading"><div><span class="eyebrow">KROK 01</span><h2>Dokumenty i załączniki</h2></div><span id="docBadge" class="counter">0 plików</span></div>
+     <p class="panel-help">Dodaj każdy dokument jako osobny PDF. Dla już scalonego pliku wskaż numery stron, na których kończą się poszczególne dokumenty.</p>
+     <label class="dropzone" id="dropzone" for="fileInput">
+      <span class="drop-icon">＋</span><strong>Dodaj PDF</strong>
+      <span>Przeciągnij pliki lub wybierz z dysku</span>
+      <small>Wiele plików naraz · bez zmiany czcionek i układu</small>
+     </label>
+     <input type="file" accept=".pdf,application/pdf" multiple id="fileInput" hidden>
+     <div class="file-list" id="fileList"></div>
+     <div class="repo-add">
+       <label for="repoPath" class="minor-label">PDF Z REPOZYTORIUM NAS</label>
+       <div class="inline-controls"><input id="repoPath" placeholder="legal:sprawy/.../pismo.pdf" autocomplete="off"><button type="button" id="addRepo" class="outline-button">Dodaj</button></div>
+       <p>Możesz również wskazać plik przez MCP. Ścieżki poza katalogami dozwolonymi są blokowane.</p>
+     </div>
+    </section>
+
+    <section class="panel" id="settings">
+     <div class="panel-heading"><div><span class="eyebrow">KROK 02</span><h2>Parametry wydruku</h2></div><button type="button" id="saveDefaults" class="flat-button">Zapisz domyślne</button></div>
+     <div class="setting-grid">
+      <div class="field wide"><label for="jobTitle">Nazwa kompletu</label><input id="jobTitle" value="Komplet dokumentów" maxlength="180"></div>
+      <div class="field"><label for="duplexMode">Druk</label><select id="duplexMode"><option value="true">Dwustronny</option><option value="false">Jednostronny</option></select></div>
+      <div class="field"><label for="binding">Odwracanie</label><select id="binding"><option value="long">Długi bok</option><option value="short">Krótki bok</option></select></div>
+      <div class="field"><label for="tray">Źródło papieru</label><select id="tray"><option value="tray2">Szuflada · podajnik 2</option><option value="tray1">Podajnik 1 · wielofunkcyjny</option></select></div>
+      <div class="field"><label for="dpi">Rozdzielczość</label><select id="dpi"><option value="300">300 dpi</option><option value="600">600 dpi</option></select></div>
+      <div class="field"><label for="copies">Egzemplarze</label><input id="copies" type="number" value="1" min="1" max="20"></div>
+      <div class="field"><label for="paper">Papier i kolor</label><input id="paper" value="A4 · monochromatyczny" readonly></div>
+     </div>
+     <p class="note">Jeden zbiorczy strumień PCL XL na komplet. Puste rewersy dodawane są automatycznie na wskazanych granicach dokumentów. Adres drukarki pozostaje na stałe przypisany do 192.0.2.10.</p>
+    </section>
+   </div>
+
+   <div class="right-column">
+    <section class="panel plan-panel" id="preview">
+     <div class="panel-heading"><div><span class="eyebrow">KROK 03</span><h2>Plan arkuszy</h2></div><span class="counter">A4 / PCL 6</span></div>
+     <div class="stats">
+      <div><span>DOKUMENTY</span><strong id="statDocs">0</strong></div>
+      <div><span>STRONY</span><strong id="statPages">0</strong></div>
+      <div><span>PUSTE REWERSY</span><strong id="statBlanks">0</strong></div>
+      <div><span>ARKUSZE</span><strong id="statSheets">0</strong></div>
+     </div>
+     <div id="emptyPlan" class="empty-plan">
+       <div class="stack-illustration"><div></div><div></div><div></div></div>
+       <strong>Plan pojawi się tutaj</strong>
+       <p>Dodaj dokumenty, określ ich granice i wybierz parametry. Każdy załącznik rozpocznie się od nowego awersu.</p>
+     </div>
+     <div id="sheetPreview" class="sheet-preview" hidden></div>
+     <div class="plan-actions">
+       <button type="button" id="prepare" class="primary-button" disabled>Przygotuj pakiet PDF</button>
+       <a id="download" class="outline-button" hidden>Otwórz przygotowany PDF</a>
+       <button type="button" id="print" class="print-button" hidden>Drukuj zatwierdzony komplet</button>
+     </div>
+     <div id="jobNotice" class="job-notice" hidden></div>
+    </section>
+    <section class="panel history-panel" id="history">
+     <div class="panel-heading"><div><span class="eyebrow">ZADANIA</span><h2>Ostatnie pakiety</h2></div><button type="button" id="refreshHistory" class="flat-button">Odśwież</button></div>
+     <div id="historyList" class="history-list"><p class="muted">Nie ma przygotowanych pakietów.</p></div>
+    </section>
+   </div>
+  </div>
+  <footer class="footer"><span>HP Print Studio · P2055dn</span><span>Wydruk kompletów PDF z automatycznym dupleksem</span></footer>
+ </div>
+</main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body></html>
